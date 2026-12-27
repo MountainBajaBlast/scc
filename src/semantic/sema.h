@@ -1,17 +1,11 @@
-#include <stdio.h>
 #ifndef SEMA_H
 #define SEMA_H
 
-typedef struct bucket {
-	char *name;
-	void *value;
-	struct bucket *next;
-} bucket;
+#include <stdio.h>
+#include <stddef.h>
+#include "../parser/parse.h"
 
-typedef struct HashMap {
-	struct bucket **buckets;
-	int capacity;
-	int used;
-} HashMap;
+
+
 
 #endif
