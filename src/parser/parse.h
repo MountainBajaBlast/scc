@@ -77,6 +77,8 @@ typedef struct ExprArr {
 
 struct ExprNode {
         ExprNdKind Op;
+	Type *type;
+	ExternalDeclNode *PointerToDecl;
 
         union {
                 struct {
@@ -128,6 +130,7 @@ typedef struct StmtArr {
 
 struct StmtNode {
         StmtNdKind Op;
+	ExternalDeclNode *PointerToDecl;
 
         union {
                 struct {
