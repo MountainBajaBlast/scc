@@ -1,201 +1,180 @@
 #ifndef PARSE_H
 #define PARSE_H
 
-#include <stdio.h>
-#include <stddef.h>
+#include "../lexer/lex.h"
 #include <stdbool.h>
-#include "../lex.h"
+#include <stddef.h>
+#include <stdio.h>
 
 typedef struct ExprNode ExprNode;
 typedef struct StmtNode StmtNode;
 typedef struct ExternalDeclNode ExternalDeclNode;
 
-typedef struct  BlockNode {
-        ExternalDeclNode *decl;
-        StmtNode *stmt;
+typedef struct BlockNode {
+	ExternalDeclNode *decl;
+	StmtNode *stmt;
 } BlockNode;
 
 typedef struct BlockArr {
-        size_t len;
-        size_t cap;
-        BlockNode **nodes;
+	size_t len;
+	size_t cap;
+	BlockNode **nodes;
 } BlockArr;
 
-
-typedef enum TypeKind {
-        TY_INT,
-        TY_VOID,
-        TY_UINT,
-        TY_LONG,
-        TY_ULONG
-} TypeKind;
-
-
+typedef enum TypeKind { TY_INT, TY_VOID, TY_UINT, TY_LONG, TY_ULONG } TypeKind;
 
 typedef struct Type {
 	TypeKind type;
-	bool is_unsigned;	
+	bool is_unsigned;
 	int long_count;
 } Type;
 
-
 typedef enum ExprNdKind {
-        ND_NULL,
-        ND_BINOP,
-        ND_CALL,
-        ND_UNARY_OP,
-        ND_ASSIGMENT,
-        ND_NUMBER,
-        ND_VAR
+	ND_NULL,
+	ND_BINOP,
+	ND_CALL,
+	ND_UNARY_OP,
+	ND_ASSIGNMENT,
+	ND_NUMBER,
+	ND_VAR,
+	ND_CAST
 } ExprNdKind;
 
-typedef enum UnaryOpKind {
-        ND_UN_NULL,
-        ND_UN_NOT,
-        ND_UN_MIN
-} UnaryOpKind;
+typedef enum UnaryOpKind { ND_UN_NULL, ND_UN_NOT, ND_UN_MIN } UnaryOpKind;
 
 typedef enum BinOpKind {
-        ND_BIN_NULL,
-        ND_ADD,
-        ND_CMP,
-        ND_SUB,
-        ND_MUL,
-        ND_DIV,
-        ND_NOTEQ,
-        ND_LESS,
-        ND_GREATER,
-        ND_LESSEQ,
-        ND_GREATEREQ
+	ND_BIN_NULL,
+	ND_ADD,
+	ND_CMP,
+	ND_SUB,
+	ND_MUL,
+	ND_DIV,
+	ND_NOTEQ,
+	ND_LESS,
+	ND_GREATER,
+	ND_LESSEQ,
+	ND_GREATEREQ
 } BinOpKind;
 
 typedef struct ExprArr {
-        size_t len;
-        size_t cap;
-        ExprNode **nodes;
+	size_t len;
+	size_t cap;
+	ExprNode **nodes;
 } ExprArr;
 
 struct ExprNode {
-        ExprNdKind Op;
+	ExprNdKind Op;
 	Type *type;
 	ExternalDeclNode *PointerToDecl;
 
-        union {
-                struct {
-                        BinOpKind op;
-                        ExprNode *left;
-                        ExprNode *right;
-                } BinOp;
+	union {
+		struct {
+			BinOpKind op;
+			ExprNode *left;
+			ExprNode *right;
+		} BinOp;
 
-                struct {
-                        UnaryOpKind op;
-                        ExprNode *operand;
-                } UnaryOp;
+		struct {
+			UnaryOpKind op;
+			ExprNode *operand;
+		} UnaryOp;
 
-                struct {
-                        long long value;
-                } Number;
+		struct {
+			long long value;
+		} Number;
 
-                struct {
-                        const char *name;
-                        int length;
-                } Variable;
+		struct {
+			const char *name;
+			int length;
+		} Variable;
 
-                struct {
-                        ExprNode *func;
-                        ExprArr arguments;
-                } Call;
+		struct {
+			ExprNode *func;
+			ExprArr arguments;
+		} Call;
 
-                struct {
-                        ExprNode *l;
-                        ExprNode *r;
-                } Assigment;
-        };
+		struct {
+			ExprNode *l;
+			ExprNode *r;
+		} Assignment;
+
+		struct {
+			ExprNode *ExprInCast;
+		} Cast;
+	};
 };
 
-typedef enum StmtNdKind {
-        ND_RETURN,
-        ND_BRANCH,
-        ND_FOR,
-        ND_WHILE,
-        ND_EXPR,
-        ND_BLOCK
-} StmtNdKind;
+typedef enum StmtNdKind { ND_RETURN, ND_BRANCH, ND_FOR, ND_WHILE, ND_EXPR, ND_BLOCK } StmtNdKind;
 
 typedef struct StmtArr {
-        size_t len;
-        size_t cap;
-        StmtNode **nodes;
+	size_t len;
+	size_t cap;
+	StmtNode **nodes;
 } StmtArr;
 
 struct StmtNode {
-        StmtNdKind Op;
-	ExternalDeclNode *PointerToDecl;
+	StmtNdKind Op;
 
-        union {
-                struct {
-                        ExprNode *value;
-                } Return;
+	union {
+		struct {
+			ExprNode *value;
+			ExternalDeclNode *PointerToDecl;
+		} Return;
 
+		struct {
+			ExprNode *cond;
+			StmtNode *ifbody;
+			StmtNode *elsebody;
+		} Branching;
 
-                struct {
-                        ExprNode *cond;
-                        StmtNode *ifbody;
-                        StmtNode *elsebody;
-                } Brancing;
+		struct {
+			ExprNode *cond;
+			ExprNode *action;
+			ExternalDeclNode *decl;
+			StmtNode *init;
+			StmtNode *body;
+		} For;
 
-            
-                struct {
-                        ExprNode *cond;
-                        ExprNode *action;
-                        ExternalDeclNode *decl;
-                        StmtNode *init;
-                        StmtNode *body;
-                } For;
+		struct {
+			ExprNode *cond;
+			StmtNode *body;
+		} While;
 
-                struct {
-                        ExprNode *cond;
-                        StmtNode *body;
-                } While;
+		struct {
+			ExprNode *expression;
+		} StmtExpr;
 
-                struct {
-                        ExprNode *expression;
-                } StmtExpr;
-
-                struct {
-                        BlockArr insturctions;
-                } Block;
-        };
+		struct {
+			BlockArr instructions;
+		} Block;
+	};
 };
 
 typedef struct DeclArr {
-        size_t len;
-        size_t cap;
-        ExternalDeclNode **nodes;
+	size_t len;
+	size_t cap;
+	ExternalDeclNode **nodes;
 } DeclArr;
 
-typedef enum ExternalDeclNdKind {
-        ND_VAR_DECL,
-        ND_FUNC
-} ExternalDeclNdKind;
+typedef enum ExternalDeclNdKind { ND_VAR_DECL, ND_FUNC } ExternalDeclNdKind;
 
 struct ExternalDeclNode {
-        ExternalDeclNdKind Op;
+	ExternalDeclNdKind Op;
 
-        union {
-                struct {
-                        Token name;
+	union {
+		struct {
+			Token name;
 			Type type;
-                        ExprNode *value;
-                } VarDecl;
+			ExprNode *value;
+		} VarDecl;
 
-                struct FuncDef {
-                        Token name;
+		struct FuncDef {
+			Token name;
 			Type ret;
-                        DeclArr params;
-                        StmtNode *body;
-                } FuncDef;
-        };
+			DeclArr params;
+			StmtNode *body;
+		} FuncDef;
+	};
 };
 
 extern Token current_token;
@@ -237,11 +216,12 @@ ExprNode *CreateUnaryOpNode(UnaryOpKind op, ExprNode *operand);
 ExprNode *CreateNumber(long long value);
 ExprNode *CreateVariable(const char *name, int length);
 ExprNode *CreateCall(ExprNode *func, ExprArr arguments);
-ExprNode *CreateAssigment(ExprNode *left, ExprNode *right);
+ExprNode *CreateAssignment(ExprNode *left, ExprNode *right);
 
 StmtNode *CreateRetNode(ExprNode *value);
 StmtNode *CreateBranchNode(ExprNode *cond, StmtNode *ifbody, StmtNode *elsebody);
-StmtNode *CreateForNode(ExternalDeclNode *decl, StmtNode *init, ExprNode *cond, ExprNode *action, StmtNode *body);
+StmtNode *CreateForNode(ExternalDeclNode *decl, StmtNode *init, ExprNode *cond, ExprNode *action,
+			StmtNode *body);
 StmtNode *CreateWhileNode(ExprNode *cond, StmtNode *body);
 StmtNode *CreateStmtExprNode(ExprNode *expression);
 StmtNode *CreateBlockNode(BlockArr statements);
